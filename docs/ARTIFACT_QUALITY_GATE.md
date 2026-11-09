@@ -1,10 +1,10 @@
 # Artifact-quality gate operator runsheet
 
-The artifact-quality gate is a deterministic repo-scout check for low-information Markdown artifacts before they are promoted into repo-scout, council, or Scout review flows. It is a guardrail for the controlled capability-consumption workflow: artifacts should carry local evidence, reader value, validation status, stop conditions, and source-safety boundaries before Owner sees them.
+The artifact-quality gate is a deterministic repo-scout check for low-information Markdown artifacts before they are promoted into repo-scout or peer review flows. It is a guardrail for the controlled capability-consumption workflow: artifacts should carry local evidence, reader value, validation status, stop conditions, and source-safety boundaries before Owner sees them.
 
 ## Who uses it and when
 
-Use this gate when reviewing fixture artifacts produced for repo-scout/council/Scout workflows, especially before sharing a packet, dossier, rollup, or recommendation for human review.
+Use this gate when reviewing fixture artifacts produced for repo-scout review workflows, especially before sharing a packet, dossier, rollup, or recommendation for human review.
 
 Do not use it as a live upstream scanner or source-ingestion step. This slice only evaluates local Markdown fixture artifacts.
 

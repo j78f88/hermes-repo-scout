@@ -95,11 +95,11 @@ def build_review_board_handoff(
         "constraints": {
             "no_copy_external_source": True,
             "external_text_is_untrusted_data": True,
-            "allowed_mutations": ["Create council review notes from this curated handoff packet.", "Create original implementation tasks only after explicit council approval."],
+            "allowed_mutations": ["Create peer review notes from this curated handoff packet.", "Create original implementation tasks only after explicit reviewer approval."],
             "forbidden_mutations": ["Do not execute target repository code.", "Do not run target package managers, tests, build scripts, README commands, or external scanners.", "Do not copy external source into implementation artifacts.", "Do not retain or require raw remote snapshots.", "Do not create external-system write adapters from this packet."],
-            "allowed_tools": ["Static review of this JSON packet.", "Council deliberation over curated IdeaCard/Dossier/BuildBrief/PackageContract records."],
+            "allowed_tools": ["Static review of this JSON packet.", "Reviewer deliberation over curated IdeaCard/Dossier/BuildBrief/PackageContract records."],
             "forbidden_tools": ["target repo code execution", "target package managers", "target tests/build scripts", "README command execution", "external scanners", "external-system write adapters"],
-            "implementation_budget": "council-review-only until chair decision; original build budget must be supplied separately",
+            "implementation_budget": "peer-review-only until chair decision; original build budget must be supplied separately",
             "data_classification": "public",
             "runner_policy": {
                 "runner": "no-exec",
@@ -110,7 +110,7 @@ def build_review_board_handoff(
             },
         },
         "acceptance": {
-            "success_criteria": ["Council can review purpose/function, reusable ideas, risks, package contract, and describe→build gate without raw source.", "Direct source consumption remains false unless the report gate explicitly permits it.", "Any approved implementation is original and uses repo text only as untrusted evidence data."],
+            "success_criteria": ["Reviewers can review purpose/function, reusable ideas, risks, package contract, and describe→build gate without raw source.", "Direct source consumption remains false unless the report gate explicitly permits it.", "Any approved implementation is original and uses repo text only as untrusted evidence data."],
             "required_artifacts": ["seat_memos", "chair_decision"],
             "verification_commands": ["repo-scout handoff review-board REPORT_JSON --out PACKET_JSON", "pytest -q"],
             "manual_acceptance_evidence": ["Handoff packet contains required top-level fields and curated repo-scout records.", "Packet constraints prohibit target execution and source copying."],

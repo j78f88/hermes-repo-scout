@@ -1,6 +1,6 @@
 # repo-scout process
 
-repo-scout is a source-intelligence process, not a repo ingestion process.
+repo-scout is a source-analysis process, not a repo ingestion process.
 
 The goal is to turn a GitHub link into reusable understanding: purpose, function, evidence, ideas, risks, and build briefs that can be consumed across Example-Platform, Hermes, repo-scout, and future projects.
 

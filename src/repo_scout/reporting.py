@@ -445,7 +445,7 @@ def render_markdown(report: Report) -> str:
         f"Source tier: `{report.describe_build_gate.source_tier.value}`  ",
         f"Gate state: `{report.describe_build_gate.state.value}`  ",
         f"Direct-consume allowed: `{str(report.describe_build_gate.can_direct_consume).lower()}`  ",
-        f"Council review required: `{str(report.describe_build_gate.requires_peer_review).lower()}`  ",
+        f"Peer review required: `{str(report.describe_build_gate.requires_peer_review).lower()}`  ",
         f"Original implementation only: `{str(report.describe_build_gate.original_implementation_only).lower()}`",
         "",
         "Gate reasons:",

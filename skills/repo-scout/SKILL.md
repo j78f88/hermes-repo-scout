@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [repo-scout, github, source-intelligence, due-diligence, security, citations]
+    tags: [repo-scout, github, repo-analysis, due-diligence, security, citations]
     related_skills: [grounded-citations, deep-research, github-repo-management]
     requires_toolsets: [terminal]
 ---

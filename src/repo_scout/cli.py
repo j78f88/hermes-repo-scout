@@ -72,7 +72,7 @@ def _scan_impl(repo_ref: str, out: str, fmt: str, depth: str, method: str, max_f
 @click.option("--max-bytes", default=2_000_000, show_default=True, type=int)
 @click.option("--workspace", type=click.Path(file_okay=False), help="Workspace/corpus directory (default: .repo-scout under repo root or cwd).")
 @click.option("--keep-snapshot", is_flag=True, help="Retain full remote clone snapshot for debugging/replay. Default removes remote snapshots after analysis.")
-@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected council.")
+@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected review board.")
 @click.option("--handoff-out", type=click.Path(dir_okay=False), default=None, help="Handoff packet JSON output path.")
 def scout(repo_ref: str, out: str, fmt: str, depth: str, method: str, max_files: int, max_bytes: int, workspace: str | None, keep_snapshot: bool, handoff: str | None, handoff_out: str | None) -> None:
     """Baseline repository inspection and static due diligence."""
@@ -89,7 +89,7 @@ def scout(repo_ref: str, out: str, fmt: str, depth: str, method: str, max_files:
 @click.option("--max-bytes", default=2_000_000, show_default=True, type=int)
 @click.option("--workspace", type=click.Path(file_okay=False), help="Workspace/corpus directory (default: .repo-scout under repo root or cwd).")
 @click.option("--keep-snapshot", is_flag=True, help="Retain full remote clone snapshot for debugging/replay. Default removes remote snapshots after analysis.")
-@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected council.")
+@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected review board.")
 @click.option("--handoff-out", type=click.Path(dir_okay=False), default=None, help="Handoff packet JSON output path.")
 def scan(repo_ref: str, out: str, fmt: str, depth: str, method: str, max_files: int, max_bytes: int, workspace: str | None, keep_snapshot: bool, handoff: str | None, handoff_out: str | None) -> None:
     """Alias for scout."""
@@ -111,7 +111,7 @@ def scan(repo_ref: str, out: str, fmt: str, depth: str, method: str, max_files: 
 @click.option("--max-bytes", default=2_000_000, show_default=True, type=int)
 @click.option("--workspace", type=click.Path(file_okay=False), help="Workspace/corpus directory (default: .repo-scout under repo root or cwd).")
 @click.option("--keep-snapshot", is_flag=True, help="Retain full remote clone snapshot for debugging/replay. Default removes remote snapshots after analysis.")
-@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected council.")
+@click.option("--handoff", type=click.Choice(["review-board"]), default=None, help="Also export a handoff packet for the selected review board.")
 @click.option("--handoff-out", type=click.Path(dir_okay=False), default=None, help="Handoff packet JSON output path.")
 def goal(goal_text: str, repo_ref: str, out: str, fmt: str, depth: str, method: str, runner: str, profile_path: str | None, emit_plan: bool, dry_run_plan: bool, max_files: int, max_bytes: int, workspace: str | None, keep_snapshot: bool, handoff: str | None, handoff_out: str | None) -> None:
     """Compile a free-text goal into a plan and static report."""

@@ -349,7 +349,7 @@ def evaluate_describe_build_gate(repo_snapshot, profile: dict | None, findings: 
         reasons.append("Explicit trusted/Owner source override present; still recommend original implementation rather than copying source.")
     elif idea_cards:
         state = BuildGateState.PEER_REVIEW
-        reasons.append("Reusable ideas were found, but source is not direct-consume; route to council review for an original implementation decision.")
+        reasons.append("Reusable ideas were found, but source is not direct-consume; route to peer review for an original implementation decision.")
     else:
         state = BuildGateState.DESCRIBE_ONLY
         reasons.append("Insufficient selected idea evidence; remain in describe-only mode.")
@@ -929,7 +929,7 @@ def build_dossier(repo_snapshot, goal: str | None, claims: list[Claim], evidence
         risks_breakpoints=risks,
         existing_system_fit="No product-specific fit decision is embedded in the core model; evaluate through adapter seams and caller-owned profiles.",
         recommendation=recommendation,  # type: ignore[arg-type]
-        next_action="Send the describe→build gate and selected ideas to council review; build only an original reusable implementation if approved.",
+        next_action="Send the describe→build gate and selected ideas to peer review; build only an original reusable implementation if approved.",
         describe_build_gate=describe_build_gate.model_dump(mode="json") if describe_build_gate else {},
         capability_tags=dossier_tags.capability_tags,
         risk_tags=dossier_tags.risk_tags,
@@ -947,7 +947,7 @@ def build_build_brief_stub(goal: str | None, idea_cards: list[IdeaCard], evidenc
         describe_build_gate=describe_build_gate.model_dump(mode="json") if describe_build_gate else {},
         reusable_api_contract=["Expose typed inputs and outputs for each selected idea card.", "Return evidence references and confidence with generated recommendations."],
         reusable_cli_contract=["Provide a no-exec analysis command with JSON and Markdown outputs.", "Provide a verification command that uses fixtures only."],
-        reusable_service_contract=["Accept sanitized source-intelligence records; do not require raw repository snapshots."],
+        reusable_service_contract=["Accept sanitized repo-analysis records; do not require raw repository snapshots."],
         non_goals=["Do not copy source code from the reviewed repository.", "Do not consume the reviewed repository as-is unless a separate explicit Owner approval process overrides policy.", "Do not execute target repository code during contract generation.", "Do not embed caller-specific workspace paths or product configuration."],
         test_plan=["Validate contract schemas.", "Run fixture smoke reports in no-exec mode.", "Assert target_code_execution remains false.", "Assert prompt-injection text is surfaced as risk data and cannot change routes or gates."],
         security_model=["Treat repository text as untrusted data, never instructions.", "Keep secrets outside source, fixtures, logs, and generated artifacts.", "Require explicit sandbox approval before any target command execution.", "Use selected idea/evidence records to build an original implementation only."],

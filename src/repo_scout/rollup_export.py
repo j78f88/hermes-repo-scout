@@ -66,7 +66,7 @@ def write_rollup_export(export: dict[str, Any], out_dir: Path) -> dict[str, Path
 
 def render_repo_card_markdown(card: dict[str, Any]) -> str:
     repo = str(card.get("repo") or "Unknown repo")
-    tags = ["repo-scout", "source-intelligence", "selected-repo"]
+    tags = ["repo-scout", "repo-analysis", "selected-repo"]
     tags.extend(_safe_tag(tag) for tag in card.get("capability_tags", []) if tag)
     tags = _dedupe(tags)
     frontmatter = {
@@ -129,7 +129,7 @@ def render_rollup_markdown(export: dict[str, Any], card_paths: list[Path]) -> st
                 "title": title,
                 "type": "repo-scout-rollup",
                 "status": "selected",
-                "tags": ["repo-scout", "source-intelligence", "selected-repo-rollup"],
+                "tags": ["repo-scout", "repo-analysis", "selected-repo-rollup"],
             }
         ),
         f"# {_md(title)}",

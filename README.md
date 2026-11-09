@@ -4,9 +4,10 @@ Static-first repository due diligence without running target code.
 
 `repo-scout` inventories bounded source files, extracts README and manifest claims, records evidence and risks, and produces JSON/Markdown reports. Remote snapshots are removed by default. A report is evidence for a decision, not permission to install, copy, or adopt a repository.
 
-This repository contains two components:
+This repository contains three components:
 
 - **Python CLI:** `src/repo_scout/`, with offline tests and fixtures.
+- **Hermes plugin:** `plugin.yaml` and `__init__.py` at the repository root register scan, goal and doctor tools plus a `/scout` command. See [Hermes plugin](#hermes-plugin).
 - **Hermes Agent skill:** [`skills/repo-scout/`](skills/repo-scout/SKILL.md), with campaign orchestration, evidence lanes, citation verification, and campaign indexing.
 
 ## Install
@@ -119,6 +120,26 @@ Portable configuration:
 | `REPO_SCOUT_EXCLUDE_PATTERN` | Case-insensitive regex applied to path components | `^excluded(?:[-_].*)?$` |
 
 The index prunes excluded paths and rejects escaping paths; invalid exclusion regexes fail closed. Public enrichment uses read-only sources; the optional skill scanner needs Hermes' own checkers. See the [skill guide](skills/repo-scout/SKILL.md) for prerequisites and controls.
+
+## Hermes plugin
+
+The repository root is also a Hermes plugin (`plugin.yaml` and `__init__.py`). It needs Hermes 0.22.6 or newer and the dependencies in `pyproject.toml`.
+
+| Registered | What it does |
+|---|---|
+| `repo_scout_scan` | Static scan of a GitHub reference or local folder. Returns verdict, confidence, top findings and report paths. |
+| `repo_scout_goal` | Same scan, driven by a free-text goal. `dry_run` returns only the compiled plan. |
+| `repo_scout_doctor` | Version, safety mode, git availability and storage location. No network. |
+| `/scout <repo> [quick\|standard\|deep]` | Slash command for the scan. `/scout doctor` shows status. |
+
+Tools return JSON strings and report failures as `{"ok": false, "error": ...}` instead of raising. Reports and the run corpus are saved under `<hermes home>/plugin-data/repo-scout/` (reports in `workspace/reports/<run_id>/`), or under the working directory when the code runs outside Hermes.
+
+What the plugin does on your machine:
+
+- **Subprocesses:** runs `git` ([`src/repo_scout/intake.py`](src/repo_scout/intake.py)) to shallow-clone a remote repository and to read the HEAD commit of a local one. Clones are HTTPS-only with hooks, submodules and symlinks off. Target code, package managers and build scripts are never run.
+- **Network:** `github.com` only, and only when the repo argument is a remote GitHub reference. Local folders need no network. The Trending fetcher (`sources trending --live`) is CLI-only and is not exposed by the plugin.
+- **Files:** reads the folder you point it at and writes under the plugin data folder. Remote snapshots are deleted after analysis.
+- **Secrets and telemetry:** none. No API keys or credentials are read or stored, and nothing is reported.
 
 ## Development and verification
 

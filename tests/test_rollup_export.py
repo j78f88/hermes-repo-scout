@@ -23,14 +23,14 @@ def _report(repo: str, *, summary: str = "Static summary", verdict: str = "borro
         "idea_cards": [
             {
                 "id": "IC1",
-                "purpose": "Improve source intelligence routing",
+                "purpose": "Improve repo analysis routing",
                 "function": "Curates repo due-diligence signals",
-                "capability_tags": ["source-intelligence", "repo-analysis"],
+                "capability_tags": ["static-analysis", "repo-analysis"],
                 "risk_tags": ["low-signal"],
             }
         ],
         "dossier": {
-            "repo_purpose": "A source intelligence helper",
+            "repo_purpose": "A repo analysis helper",
             "repo_function": "Turns repository reports into decision surfaces",
             "recommendation": "Export selected card for manual Markdown review",
         },
@@ -43,7 +43,7 @@ def _report(repo: str, *, summary: str = "Static summary", verdict: str = "borro
                 "text": "RAW_SECRET_OR_SOURCE_EXCERPT_SHOULD_NOT_APPEAR",
             }
         ],
-        "capability_tags": ["source-intelligence", "repo-analysis"],
+        "capability_tags": ["static-analysis", "repo-analysis"],
         "risk_tags": ["low-signal"],
         "source_tags": ["readme-claim", "manifest-static"],
         "metrics": {"target_code_execution": False, "files_scanned": 12, "claims_extracted": 2, "probe_steps_run": 0},

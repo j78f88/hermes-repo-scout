@@ -1,6 +1,6 @@
 # Security and risk posture
 
-`repo-scout` is a source-intelligence tool, not a target execution or adoption tool.
+`repo-scout` is a source-analysis tool, not a target execution or adoption tool.
 
 ## Implemented boundary
 

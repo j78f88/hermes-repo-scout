@@ -134,9 +134,9 @@ class CanonicalDecision(BaseModel):
     def validate_consistency(self):
         # Valid matrix:
         # - skip: no consumption, describe-only gate.
-        # - watch: pattern/no consumption, describe-only or council-review gate.
+        # - watch: pattern/no consumption, describe-only or peer-review gate.
         # - pilot: translation/sandbox only, original spike gate.
-        # - route: pattern/fork only, council-review gate.
+        # - route: pattern/fork only, peer-review gate.
         # - adopt: integration only, original-build gate.
         # - block: no consumption, blocked gate, explicit owner gate.
         if self.collector_verdict in {"reject", "discard"} and self.decision in {"adopt", "pilot", "route"}:
