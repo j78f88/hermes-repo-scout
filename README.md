@@ -132,13 +132,13 @@ The repository root is also a Hermes plugin (`plugin.yaml` and `__init__.py`). I
 | `repo_scout_doctor` | Version, safety mode, git availability and storage location. No network. |
 | `/scout <repo> [quick\|standard\|deep]` | Slash command for the scan. `/scout doctor` shows status. |
 
-Tools return JSON strings and report failures as `{"ok": false, "error": ...}` instead of raising. Reports and the run corpus are saved under `<hermes home>/plugin-data/repo-scout/` (reports in `workspace/reports/<run_id>/`), or under the working directory when the code runs outside Hermes.
+Tools return JSON strings and report failures as `{"ok": false, "tool": ..., "error": ..., "error_type": ...}` instead of raising. Arguments are type-checked, so a string such as `"false"` is not accepted for a boolean. Reports and the run corpus are saved under `<hermes home>/plugin-data/repo-scout/` (reports in `workspace/reports/<run_id>/`), or under the working directory when the code runs outside Hermes.
 
 What the plugin does on your machine:
 
 - **Subprocesses:** runs `git` ([`src/repo_scout/intake.py`](src/repo_scout/intake.py)) to shallow-clone a remote repository and to read the HEAD commit of a local one. Clones are HTTPS-only with hooks, submodules and symlinks off. Target code, package managers and build scripts are never run.
 - **Network:** `github.com` only, and only when the repo argument is a remote GitHub reference. Local folders need no network. The Trending fetcher (`sources trending --live`) is CLI-only and is not exposed by the plugin.
-- **Files:** reads the folder you point it at and writes under the plugin data folder. Remote snapshots are deleted after analysis.
+- **Files:** reads the folder you point it at and writes under the plugin data folder. An `out_dir` argument must resolve inside that folder, symlinks included: relative paths start at `reports/`, and absolute paths must already be inside the data folder. Remote snapshots are deleted after analysis.
 - **Secrets and telemetry:** none. No API keys or credentials are read or stored, and nothing is reported.
 
 ## Development and verification

@@ -10,18 +10,22 @@ provides_tools:
   - repo_scout_scan
   - repo_scout_goal
   - repo_scout_doctor
+provides_hooks: []
 # Python dependencies come from pyproject.toml (click, pydantic).
-# No requires_env: the plugin reads no secrets and uses no API keys.
-#
-# Disclosures (also in README.md, "Hermes plugin"):
-#   - Subprocesses: runs `git` (src/repo_scout/intake.py) to shallow-clone a
-#     remote repo into the plugin data folder and to read the HEAD commit of a
-#     local repo. Hardened config: HTTPS only, no hooks, no submodules, no
-#     symlinks. Target code, package managers and build scripts are never run.
-#   - Network: github.com only, and only when the repo argument is a remote
-#     GitHub reference. Local paths need no network. The Trending fetcher in
-#     src/repo_scout/trending.py is CLI-only and not exposed by this plugin.
-#   - Files: reads the directory you point it at; writes reports and a small
-#     run corpus under <hermes home>/plugin-data/repo-scout/. Remote snapshots
-#     are deleted after analysis.
-#   - No credentials are read or stored. No telemetry.
+requires_env: []
+# Disclosure metadata for reviewers; not a sandbox or permission grant.
+disclosures:
+  storage: >-
+    Reports and a small run corpus go under plugin_data_dir("repo-scout"). Any out_dir
+    must resolve inside that folder, symlinks included. The tools read the directory you
+    point them at. Remote snapshots are deleted after analysis.
+  subprocesses: >-
+    Runs git (src/repo_scout/intake.py) to shallow-clone a remote GitHub repo and to read
+    the HEAD commit of a local repo. Hardened config: HTTPS only, no hooks, no submodules,
+    no symlinks. Target code, package managers and build scripts are never run.
+  network: >-
+    github.com only, and only when the repo argument is a remote GitHub reference. Local
+    paths need no network. The Trending fetcher in src/repo_scout/trending.py is CLI-only
+    and is not exposed by this plugin.
+  credentials: >-
+    None. The plugin reads no secrets and no environment credentials, and sends no telemetry.

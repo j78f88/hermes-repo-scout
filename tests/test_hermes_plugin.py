@@ -113,7 +113,9 @@ def test_manifest_matches_registered_tools():
     assert re.search(r"^name: repo-scout$", manifest, flags=re.M)
     floor = re.search(r'^requires_hermes: "?>=(\d+)\.(\d+)\.(\d+)"?$', manifest, flags=re.M)
     assert floor and tuple(map(int, floor.groups())) <= (0, 22, 6)
-    assert "requires_env" not in re.sub(r"(?m)^#.*$", "", manifest)
+    assert re.search(r"^requires_env: \[\]$", manifest, flags=re.M)
+    for key in ("storage", "subprocesses", "network", "credentials"):
+        assert re.search(rf"^  {key}: >-$", manifest, flags=re.M), key
 
 
 def test_plugin_code_has_no_sys_path_edits():
@@ -201,6 +203,7 @@ def _assert_error(raw, fragment=None):
         ({"repo": "x", "max_bytes": True}, "max_bytes must be an integer"),
         ({"repo": "x", "out_dir": 7}, "out_dir must be a string"),
         ({"repo": "x", "out_dir": "../../escape"}, "inside the plugin reports folder"),
+        ({"repo": "x", "out_dir": "/tmp/elsewhere-repo-scout"}, "inside the plugin data folder"),
     ],
 )
 def test_scan_tool_rejects_bad_arguments(data_dir, args, fragment):
@@ -303,3 +306,70 @@ def test_scout_command_never_raises(monkeypatch):
 
     monkeypatch.setattr(plugin_tools, "scan_tool", fail)
     assert plugin_tools.scout_command("owner/name") == "repo-scout error: late failure"
+
+
+# --- storage confinement and strict arguments ---------------------------------
+
+def test_out_dir_is_confined_to_the_data_folder(data_dir, tmp_path):
+    outside = tmp_path / "outside"
+    link = data_dir / "reports" / "link-out"
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(tmp_path, target_is_directory=True)
+    for bad in (str(outside), str(data_dir), "link-out/x", str(link / "x")):
+        payload = _assert_error(plugin_tools.scan_tool({"repo": str(TINY_REPO), "out_dir": bad}), "out_dir must stay inside")
+        assert payload["tool"] == "repo_scout_scan"
+    assert not outside.exists()
+    assert not (tmp_path / "x").exists()
+
+
+def test_absolute_out_dir_inside_the_data_folder_is_allowed(data_dir):
+    target = data_dir / "reports" / "pinned"
+    payload = json.loads(plugin_tools.scan_tool({"repo": str(TINY_REPO), "out_dir": str(target), "format": "json"}))
+    assert payload["ok"] is True, payload
+    assert Path(payload["paths"]["json"]).parent == target.resolve()
+
+
+def test_out_dir_is_used_as_given_outside_hermes(no_hermes, tmp_path):
+    target = tmp_path / "anywhere"
+    payload = json.loads(plugin_tools.scan_tool({"repo": str(TINY_REPO), "out_dir": str(target), "format": "json"}))
+    assert payload["ok"] is True, payload
+    assert Path(payload["paths"]["json"]).parent == target.resolve()
+
+
+@pytest.mark.parametrize("value", ["true", "false", 1, 0])
+def test_dry_run_must_be_a_boolean(data_dir, value):
+    _assert_error(plugin_tools.goal_tool({"goal": "g", "repo": str(TINY_REPO), "dry_run": value}), "dry_run must be a boolean")
+    assert not (data_dir / "workspace").exists()
+
+
+def test_schemas_are_strict_and_bounded():
+    for name, schema, _handler, _emoji in plugin_tools.TOOLS:
+        params = schema["parameters"]
+        assert params["additionalProperties"] is False, name
+        for key, prop in params["properties"].items():
+            if prop["type"] == "string" and "enum" not in prop:
+                assert "maxLength" in prop, (name, key)
+            if prop["type"] == "integer":
+                assert {"minimum", "maximum"} <= set(prop), (name, key)
+    limits = plugin_tools.SCAN_SCHEMA["parameters"]["properties"]
+    for key, (low, high) in plugin_tools._INT_LIMITS.items():
+        assert (limits[key]["minimum"], limits[key]["maximum"]) == (low, high)
+
+
+def test_register_is_inert(monkeypatch):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("registration attempted I/O")
+
+    monkeypatch.setattr(plugin_tools, "plugin_data_root", forbidden)
+    monkeypatch.setattr("subprocess.run", forbidden)
+    monkeypatch.setattr("socket.socket", forbidden)
+    ctx = FakeCtx()
+    load_plugin_package().register(ctx)
+    assert sorted(ctx.tools) == sorted(TOOL_NAMES)
+
+
+def test_plugin_entry_files_read_no_credentials():
+    for path in (ROOT / "__init__.py", ROOT / "src" / "repo_scout" / "plugin_tools.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "environ" not in text and "getenv" not in text, path.name
+        assert ".env" not in re.sub(r"``\.env``", "", text), path.name

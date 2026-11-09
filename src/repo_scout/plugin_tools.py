@@ -52,19 +52,28 @@ def plugin_data_root() -> Path | None:
 def _resolve_out_dir(out_dir: Any, data_root: Path | None) -> Path | None:
     """Resolve a caller-supplied output folder.
 
-    Relative paths stay inside ``<data>/reports`` when running as a plugin.
-    Absolute paths are used as given. None means "use the default".
+    Inside Hermes every output folder must resolve (symlinks included) to a place
+    strictly inside the plugin data folder: relative paths are taken from
+    ``<data>/reports`` and must stay there, absolute paths must already be inside
+    ``<data>``. Outside Hermes the path is used as given, like the CLI. None means
+    "use the default".
     """
     if out_dir in (None, ""):
         return None
     if not isinstance(out_dir, str):
         raise ValueError("out_dir must be a string path")
     candidate = Path(out_dir).expanduser()
-    if candidate.is_absolute() or data_root is None:
+    if data_root is None:
         return candidate.resolve()
-    base = (data_root / "reports").resolve()
+    root = data_root.resolve()
+    if candidate.is_absolute():
+        resolved = candidate.resolve()
+        if resolved == root or not resolved.is_relative_to(root):
+            raise ValueError("absolute out_dir must stay inside the plugin data folder")
+        return resolved
+    base = (root / "reports").resolve()
     resolved = (base / candidate).resolve()
-    if resolved != base and base not in resolved.parents:
+    if not resolved.is_relative_to(base):
         raise ValueError("relative out_dir must stay inside the plugin reports folder")
     return resolved
 
@@ -109,6 +118,15 @@ def _bounded_int(args: dict[str, Any], key: str, default: int) -> int:
     low, high = _INT_LIMITS[key]
     if not low <= value <= high:
         raise ValueError(f"{key} must be between {low} and {high}")
+    return value
+
+
+def _optional_bool(args: dict[str, Any], key: str, default: bool = False) -> bool:
+    value = args.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, bool):
+        raise ValueError(f"{key} must be a boolean")
     return value
 
 
@@ -238,7 +256,7 @@ def goal_tool(args: Any = None, **_kwargs: Any) -> str:
         depth = _choice(args, "depth", DEPTHS, "standard")
         max_files = _bounded_int(args, "max_files", 500)
         max_bytes = _bounded_int(args, "max_bytes", 2_000_000)
-        if args.get("dry_run") is True:
+        if _optional_bool(args, "dry_run"):
             from .planner import compile_plan
 
             plan = compile_plan(goal, repo_ref, depth=depth, method="auto", runner="no-exec", max_files=max_files, max_bytes=max_bytes)
@@ -313,17 +331,23 @@ def scout_command(raw_args: str = "", **_kwargs: Any) -> str:
 
 _REPO_PROP = {
     "type": "string",
+    "minLength": 1,
+    "maxLength": 2048,
     "description": "GitHub URL, owner/name, or path to a local directory to inspect.",
 }
 _DEPTH_PROP = {"type": "string", "enum": list(DEPTHS), "description": "Analysis depth (default standard)."}
 _FORMAT_PROP = {"type": "string", "enum": list(FORMATS), "description": "Report format to write (default both)."}
 _OUT_PROP = {
     "type": "string",
-    "description": "Optional output folder. Relative paths stay under the plugin reports folder. Default is the plugin data folder.",
+    "maxLength": 4096,
+    "description": (
+        "Optional output folder inside the plugin data folder. Relative paths are taken from its reports "
+        "folder; absolute paths must already be inside the data folder. Default is a per-run folder there."
+    ),
 }
 _LIMIT_PROPS = {
-    "max_files": {"type": "integer", "description": "Maximum files to inspect (1-5000, default 500)."},
-    "max_bytes": {"type": "integer", "description": "Maximum bytes to read (default 2000000)."},
+    "max_files": {"type": "integer", "minimum": 1, "maximum": 5_000, "default": 500, "description": "Maximum files to inspect (1-5000, default 500)."},
+    "max_bytes": {"type": "integer", "minimum": 1, "maximum": 20_000_000, "default": 2_000_000, "description": "Maximum bytes to read (1-20000000, default 2000000)."},
 }
 
 SCAN_SCHEMA = {
@@ -337,6 +361,7 @@ SCAN_SCHEMA = {
         "type": "object",
         "properties": {"repo": _REPO_PROP, "depth": _DEPTH_PROP, "format": _FORMAT_PROP, "out_dir": _OUT_PROP, **_LIMIT_PROPS},
         "required": ["repo"],
+        "additionalProperties": False,
     },
 }
 
@@ -350,7 +375,7 @@ GOAL_SCHEMA = {
     "parameters": {
         "type": "object",
         "properties": {
-            "goal": {"type": "string", "description": "What you want to learn from the repository."},
+            "goal": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "What you want to learn from the repository."},
             "repo": _REPO_PROP,
             "depth": _DEPTH_PROP,
             "format": _FORMAT_PROP,
@@ -359,13 +384,14 @@ GOAL_SCHEMA = {
             **_LIMIT_PROPS,
         },
         "required": ["goal", "repo"],
+        "additionalProperties": False,
     },
 }
 
 DOCTOR_SCHEMA = {
     "name": "repo_scout_doctor",
     "description": "Report repo-scout version, safety mode, git availability and where reports are stored. Makes no network calls.",
-    "parameters": {"type": "object", "properties": {}},
+    "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
 }
 
 TOOLS: tuple[tuple[str, dict[str, Any], Callable[..., str], str], ...] = (
