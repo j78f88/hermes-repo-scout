@@ -28,13 +28,30 @@ _MAX_ERROR_CHARS = 500
 _MAX_FINDINGS = 10
 _INT_LIMITS = {"max_files": (1, 5_000), "max_bytes": (1, 20_000_000)}
 
-USAGE = (
-    "Usage: /scout <repo> [quick|standard|deep]\n"
-    "       /scout doctor\n"
-    "<repo> is a GitHub URL, owner/name, or a local directory. Reports are "
-    "static, no target code is run, and are saved under the plugin data folder."
-)
+HELP_TEXT = """\
+/scout - static, no-exec due diligence on a repository
 
+Usage:
+  /scout <repo> [quick|standard|deep]   Scan a repo and write a report
+  /scout doctor                         Show version, safety mode and data folder
+  /scout help                           Show this message
+
+<repo> is a GitHub URL, owner/name, or a local directory.
+Depth caps the evidence lanes planned: quick 2, standard 4 (default), deep 8.
+
+Examples:
+  /scout owner/name
+  /scout https://github.com/owner/name deep
+  /scout ./my-project quick
+
+Notes:
+  Target code, installs and build scripts are never run.
+  Reports are saved under the plugin data folder.
+  github.com is contacted only for remote repos. Local folders need no network.
+  The same scans are available to the agent as repo_scout_scan, repo_scout_goal
+  and repo_scout_doctor."""
+USAGE = HELP_TEXT  # name kept for callers that imported the old constant
+HELP_WORDS = frozenset({"help", "-h", "--help", "?"})
 
 # ---------------------------------------------------------------------------
 # Storage
@@ -299,9 +316,9 @@ def scout_command(raw_args: str = "", **_kwargs: Any) -> str:
         try:
             tokens = shlex.split(raw_args or "")
         except ValueError as exc:
-            return f"repo-scout: could not parse arguments ({exc}).\n{USAGE}"
-        if not tokens or tokens[0] in {"help", "-h", "--help"}:
-            return USAGE
+            return f"repo-scout: could not parse arguments ({exc}). Run /scout help for usage."
+        if not tokens or tokens[0].lower() in HELP_WORDS:
+            return HELP_TEXT
         if tokens[0] == "doctor":
             info = doctor_report()
             return "\n".join(f"{key}: {value}" for key, value in info.items() if key not in {"ok", "tool"})

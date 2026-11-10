@@ -28,6 +28,6 @@ def register(ctx) -> None:
     ctx.register_command(
         "scout",
         handler=plugin_tools.scout_command,
-        description="Static no-exec scout of a repo: /scout <repo> [quick|standard|deep]",
-        args_hint="<repo> [depth]",
+        description="Static, no-exec due diligence on a repository",
+        args_hint="<repo> [quick|standard|deep] | doctor | help",
     )

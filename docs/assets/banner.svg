@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+<title id="t">repo-scout</title>
+<desc id="d">Static, no-exec due diligence on a repository. Commands: /scout, repo_scout_scan, repo_scout_goal, repo_scout_doctor.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs>
+<rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+<rect x="0" y="0" width="14" height="300" rx="7" fill="#38bdf8"/>
+<text x="64" y="112" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#f8fafc">repo-scout</text>
+<text x="64" y="164" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#cbd5e1">Static, no-exec due diligence on a repository</text>
+<rect x="64" y="204" width="110" height="48" rx="24" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+<text x="82" y="236" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#7dd3fc">/scout</text>
+<rect x="190" y="204" width="222" height="48" rx="24" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+<text x="208" y="236" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#7dd3fc">repo_scout_scan</text>
+<rect x="428" y="204" width="222" height="48" rx="24" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+<text x="446" y="236" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#7dd3fc">repo_scout_goal</text>
+<rect x="666" y="204" width="247" height="48" rx="24" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+<text x="684" y="236" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20" fill="#7dd3fc">repo_scout_doctor</text>
+</svg>

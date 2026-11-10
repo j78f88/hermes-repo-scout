@@ -1,5 +1,7 @@
 # repo-scout
 
+![repo-scout: static, no-exec due diligence on a repository](docs/assets/banner.svg)
+
 Static-first repository due diligence without running target code.
 
 `repo-scout` inventories bounded source files, extracts README and manifest claims, records evidence and risks, and produces JSON/Markdown reports. Remote snapshots are removed by default. A report is evidence for a decision, not permission to install, copy, or adopt a repository.
@@ -125,12 +127,58 @@ The index prunes excluded paths and rejects escaping paths; invalid exclusion re
 
 The repository root is also a Hermes plugin (`plugin.yaml` and `__init__.py`). It needs Hermes 0.22.6 or newer and the dependencies in `pyproject.toml`.
 
+![How repo-scout works: command, argument check, static scan, report](docs/assets/flow.svg)
+
+### Install the plugin
+
+```bash
+hermes plugins install j78f88/hermes-repo-scout
+hermes plugins enable repo-scout
+```
+
+Start a new Hermes session, then run `/scout doctor`. It should report `target_code_execution: disabled`
+and show where reports will be saved. To check a local checkout before installing, run
+`hermes plugins validate .` and `hermes plugins doctor --ci .` from its root.
+
 | Registered | What it does |
 |---|---|
 | `repo_scout_scan` | Static scan of a GitHub reference or local folder. Returns verdict, confidence, top findings and report paths. |
 | `repo_scout_goal` | Same scan, driven by a free-text goal. `dry_run` returns only the compiled plan. |
 | `repo_scout_doctor` | Version, safety mode, git availability and storage location. No network. |
 | `/scout <repo> [quick\|standard\|deep]` | Slash command for the scan. `/scout doctor` shows status. |
+
+### Slash command help
+
+`/scout help`, `/scout` with no arguments, `-h`, `--help` and `?` all print this text. It is the same
+text Hermes receives from the plugin, and a test keeps this copy in step with the code.
+
+```text
+/scout - static, no-exec due diligence on a repository
+
+Usage:
+  /scout <repo> [quick|standard|deep]   Scan a repo and write a report
+  /scout doctor                         Show version, safety mode and data folder
+  /scout help                           Show this message
+
+<repo> is a GitHub URL, owner/name, or a local directory.
+Depth caps the evidence lanes planned: quick 2, standard 4 (default), deep 8.
+
+Examples:
+  /scout owner/name
+  /scout https://github.com/owner/name deep
+  /scout ./my-project quick
+
+Notes:
+  Target code, installs and build scripts are never run.
+  Reports are saved under the plugin data folder.
+  github.com is contacted only for remote repos. Local folders need no network.
+  The same scans are available to the agent as repo_scout_scan, repo_scout_goal
+  and repo_scout_doctor.
+```
+
+In `/help`, Hermes lists the command as `/scout <repo> [quick|standard|deep] | doctor | help`.
+
+### Tools and files
 
 Tools return JSON strings and report failures as `{"ok": false, "tool": ..., "error": ..., "error_type": ...}` instead of raising. Arguments are type-checked, so a string such as `"false"` is not accepted for a boolean. Reports and the run corpus are saved under `<hermes home>/plugin-data/repo-scout/` (reports in `workspace/reports/<run_id>/`), or under the working directory when the code runs outside Hermes.
 
@@ -140,6 +188,16 @@ What the plugin does on your machine:
 - **Network:** `github.com` only, and only when the repo argument is a remote GitHub reference. Local folders need no network. The Trending fetcher (`sources trending --live`) is CLI-only and is not exposed by the plugin.
 - **Files:** reads the folder you point it at and writes under the plugin data folder. An `out_dir` argument must resolve inside that folder, symlinks included: relative paths start at `reports/`, and absolute paths must already be inside the data folder. Remote snapshots are deleted after analysis.
 - **Secrets and telemetry:** none. No API keys or credentials are read or stored, and nothing is reported.
+
+### Troubleshooting
+
+| You see | Cause and fix |
+|---|---|
+| `Unsupported repo reference` | Use a GitHub URL, `owner/name`, or a folder that exists on this machine. |
+| `depth must be one of: quick, standard, deep` | Pick one of the three depths. `standard` is the default. |
+| `absolute out_dir must stay inside the plugin data folder` | Reports can only be written under the plugin data folder. Leave `out_dir` unset, or use a relative path. |
+| `git_available: False` in `/scout doctor` | Remote GitHub scans need `git` on the PATH. Local folders still work. |
+| `/scout` is not found | The plugin is installed but not enabled. Run `hermes plugins enable repo-scout` and start a new session. |
 
 ## Development and verification
 

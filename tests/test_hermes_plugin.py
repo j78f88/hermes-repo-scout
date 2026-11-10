@@ -280,8 +280,8 @@ def test_long_errors_are_truncated(data_dir, monkeypatch):
 # --- /scout command --------------------------------------------------------
 
 def test_scout_command_usage_and_doctor(data_dir):
-    assert "Usage: /scout" in plugin_tools.scout_command("")
-    assert "Usage: /scout" in plugin_tools.scout_command("help")
+    assert "Usage:\n  /scout <repo>" in plugin_tools.scout_command("")
+    assert "Usage:\n  /scout <repo>" in plugin_tools.scout_command("help")
     doctor = plugin_tools.scout_command("doctor")
     assert "target_code_execution: disabled" in doctor
 
@@ -373,3 +373,67 @@ def test_plugin_entry_files_read_no_credentials():
         text = path.read_text(encoding="utf-8")
         assert "environ" not in text and "getenv" not in text, path.name
         assert ".env" not in re.sub(r"``\.env``", "", text), path.name
+
+
+# --- /help text, README and visuals (docs pass) ------------------------------
+
+import xml.etree.ElementTree as ET  # noqa: E402
+
+
+def _readme() -> str:
+    return (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("word", ["", "help", "HELP", "-h", "--help", "?"])
+def test_scout_help_words_all_print_the_help_text(word):
+    assert plugin_tools.scout_command(word) == plugin_tools.HELP_TEXT
+
+
+def test_help_text_covers_every_subcommand_depth_and_tool():
+    text = plugin_tools.HELP_TEXT
+    for needle in ["Usage:", "Examples:", "Notes:", "/scout doctor", "/scout help",
+                   *plugin_tools.DEPTHS, *TOOL_NAMES]:
+        assert needle in text, needle
+    assert max(len(line) for line in text.splitlines()) <= 90
+
+
+def test_registered_command_line_does_not_repeat_the_usage():
+    entry = {}
+    ctx = FakeCtx()
+    load_plugin_package().register(ctx)
+    entry = ctx.commands["scout"]
+    assert "/scout" not in entry["description"]
+    for needle in [*plugin_tools.DEPTHS, "doctor", "help"]:
+        assert needle in entry["args_hint"]
+
+
+def test_parse_error_points_to_help():
+    assert plugin_tools.scout_command("'unterminated").endswith("Run /scout help for usage.")
+
+
+def test_readme_shows_the_exact_help_text():
+    readme = _readme()
+    assert "```text\n" + plugin_tools.HELP_TEXT + "\n```" in readme
+
+
+def test_readme_troubleshooting_quotes_real_messages():
+    source = (ROOT / "src" / "repo_scout" / "plugin_tools.py").read_text(encoding="utf-8")
+    intake = (ROOT / "src" / "repo_scout" / "intake.py").read_text(encoding="utf-8")
+    for message in ["absolute out_dir must stay inside the plugin data folder", "depth must be one of: quick, standard, deep"]:
+        assert message in _readme(), message
+    assert "absolute out_dir must stay inside the plugin data folder" in source
+    assert "{key} must be one of" in source and plugin_tools.DEPTHS == ("quick", "standard", "deep")
+    assert "Unsupported repo reference" in _readme() and "Unsupported repo reference" in intake
+
+
+def test_readme_visuals_exist_parse_and_stay_self_contained():
+    readme = _readme()
+    for name in ["banner.svg", "flow.svg"]:
+        assert f"docs/assets/{name})" in readme
+        path = ROOT / "docs" / "assets" / name
+        root = ET.parse(path).getroot()
+        assert root.tag.endswith("svg")
+        assert root.find("{http://www.w3.org/2000/svg}title") is not None
+        body = path.read_text(encoding="utf-8")
+        assert "<script" not in body and "href=" not in body and "@import" not in body
+        assert body.count("http") == body.count("http://www.w3.org/2000/svg")
