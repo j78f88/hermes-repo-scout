@@ -227,6 +227,7 @@ def _scan(
 
 def doctor_report() -> dict[str, Any]:
     """Local capability and safety status; no network and no repo access."""
+    data_root = plugin_data_root()
     return {
         "ok": True,
         "tool": "repo_scout_doctor",
@@ -237,7 +238,8 @@ def doctor_report() -> dict[str, Any]:
         "git_available": shutil.which("git") is not None,
         "local_path_intake": "supported",
         "remote_static_clone": "github.com only; transient snapshot removed after analysis",
-        "storage": "hermes plugin data folder" if plugin_data_root() is not None else "working directory (not running inside Hermes)",
+        "storage": "hermes plugin data folder" if data_root is not None else "working directory (not running inside Hermes)",
+        "reports_dir": str(data_root / "workspace" / "reports") if data_root is not None else "reports/ under the working directory",
         "campaign_schema": "repo-scout.campaign.v1",
     }
 

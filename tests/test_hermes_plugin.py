@@ -132,6 +132,7 @@ def test_doctor_tool_reports_safety_mode(data_dir):
     assert payload["target_code_execution"] == "disabled"
     assert payload["default_runner"] == "no-exec"
     assert payload["storage"] == "hermes plugin data folder"
+    assert payload["reports_dir"] == str(data_dir / "workspace" / "reports")
 
 
 def test_scan_tool_writes_reports_under_plugin_data(data_dir):

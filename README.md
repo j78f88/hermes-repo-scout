@@ -184,7 +184,7 @@ Tools return JSON strings and report failures as `{"ok": false, "tool": ..., "er
 
 What the plugin does on your machine:
 
-- **Subprocesses:** runs `git` ([`src/repo_scout/intake.py`](src/repo_scout/intake.py)) to shallow-clone a remote repository and to read the HEAD commit of a local one. Clones are HTTPS-only with hooks, submodules and symlinks off. Target code, package managers and build scripts are never run.
+- **Subprocesses:** runs `git` ([`src/repo_scout/intake.py`](src/repo_scout/intake.py)) to shallow-clone a remote repository and to read the HEAD commit of a local one. Remote clones use HTTPS to `github.com`. A `file://` URL to a local git repository is cloned locally with no network. Hooks, submodules and symlinks are off. Target code, package managers and build scripts are never run.
 - **Network:** `github.com` only, and only when the repo argument is a remote GitHub reference. Local folders need no network. The Trending fetcher (`sources trending --live`) is CLI-only and is not exposed by the plugin.
 - **Files:** reads the folder you point it at and writes under the plugin data folder. An `out_dir` argument must resolve inside that folder, symlinks included: relative paths start at `reports/`, and absolute paths must already be inside the data folder. Remote snapshots are deleted after analysis.
 - **Secrets and telemetry:** none. No API keys or credentials are read or stored, and nothing is reported.

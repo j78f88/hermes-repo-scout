@@ -21,8 +21,8 @@ disclosures:
     point them at. Remote snapshots are deleted after analysis.
   subprocesses: >-
     Runs git (src/repo_scout/intake.py) to shallow-clone a remote GitHub repo and to read
-    the HEAD commit of a local repo. Hardened config: HTTPS only, no hooks, no submodules,
-    no symlinks. Target code, package managers and build scripts are never run.
+    the HEAD commit of a local repo. Hardened config: HTTPS to github.com (or a local
+    file:// git URL, with no network), no hooks, no submodules, no symlinks. Target code, package managers and build scripts are never run.
   network: >-
     github.com only, and only when the repo argument is a remote GitHub reference. Local
     paths need no network. The Trending fetcher in src/repo_scout/trending.py is CLI-only

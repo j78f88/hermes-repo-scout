@@ -8,9 +8,9 @@ the absolute import is used.
 
 from __future__ import annotations
 
-try:
+if __package__:
     from .src.repo_scout import plugin_tools
-except ImportError:  # not loaded as a package: fall back to an installed copy
+else:  # not loaded as a package: use an installed copy
     from repo_scout import plugin_tools
 
 
